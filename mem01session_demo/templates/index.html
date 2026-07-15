@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See one user remembered across separate OpenAI Agents SDK sessions.">
+  <title>Mem01Session · Developer memory workstation</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conversation">Skip to conversation</a>
+  <div class="app-shell">
+    <header class="mobile-bar"><button id="drawer-toggle" class="icon-button" aria-controls="sidebar" aria-expanded="false">☰ <span>Chats</span></button><div class="mobile-pane-tabs" role="tablist" aria-label="Workspace pane"><button id="mobile-tab-chat" class="icon-button" type="button" role="tab" data-pane="chat" aria-controls="conversation" aria-selected="true" tabindex="0">Chat</button><button id="mobile-tab-memory" class="icon-button" type="button" role="tab" data-pane="inspector" aria-controls="inspector" aria-selected="false" tabindex="-1">Memory</button></div></header>
+    <aside id="sidebar" class="sidebar" aria-label="Conversations">
+      <div class="brand"><span class="brand-mark">M</span><div><strong>Mem01Session</strong><small>Developer memory workstation</small></div></div>
+      <button id="new-session" class="primary full" type="button" disabled>＋ New session</button>
+      <div class="section-label">Guided proof</div>
+      <nav id="chat-list" aria-label="Demo conversations">
+        <p class="chat-list-status">Loading sessions…</p>
+      </nav>
+      <div id="config-summary" class="config-card"><span class="status-dot"></span><div><strong>Configuration</strong><small>Checking required variables…</small></div></div>
+      <button id="settings-open" class="ghost full" type="button">⚙ Settings</button>
+    </aside>
+
+    <main id="conversation" class="chat-pane" role="tabpanel" aria-labelledby="mobile-tab-chat">
+      <header class="pane-header"><div><span class="eyebrow">SESSION 03</span><h1 id="chat-title">Ask memory</h1><p>Recall → reason → remember</p></div><span id="run-status" class="pill" role="status" aria-live="polite">Ready</span></header>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty-state"><span class="memory-orbit">M</span><h2>A clean session that remembers</h2><p>Chats 1 and 2 establish the facts. This third SQLite history starts empty.</p></div>
+      </div>
+      <div id="suggestions" class="suggestions" hidden>
+        <button class="suggestion" data-prompt="Where do I live now, and what was my earlier monthly rent?" type="button" disabled>Where do I live now, and what was my earlier monthly rent?</button>
+        <button class="suggestion subtle" data-prompt="What is my sister's name?" type="button" disabled>What is my sister's name?</button>
+      </div>
+      <form id="composer" class="composer"><label class="sr-only" for="message-input">Message</label><textarea id="message-input" rows="1" disabled placeholder="Ask what the user remembers…"></textarea><button id="send" class="send" type="submit" disabled aria-label="Send message">↑</button><small>Enter to send · Shift+Enter for a new line</small></form>
+    </main>
+
+    <aside id="inspector" class="inspector" role="tabpanel" aria-labelledby="mobile-tab-memory">
+      <header class="inspector-head"><span class="eyebrow">MEMORY INSPECTOR</span><h2>What the agent received</h2><p>Observable agent context · no hidden reasoning</p></header>
+      <div class="tabs" role="tablist" aria-label="Inspector views">
+        <button id="tab-this-chat" role="tab" aria-controls="inspector-content" aria-selected="true" tabindex="0" data-tab="this-chat">This chat</button><button id="tab-recalled" role="tab" aria-controls="inspector-content" aria-selected="false" tabindex="-1" data-tab="recalled">Recalled</button><button id="tab-lifecycle" role="tab" aria-controls="inspector-content" aria-selected="false" tabindex="-1" data-tab="lifecycle">Lifecycle</button><button id="tab-how" role="tab" aria-controls="inspector-content" aria-selected="false" tabindex="-1" data-tab="how">How it ran</button>
+      </div>
+      <section id="inspector-content" class="inspector-content" role="tabpanel" aria-labelledby="tab-this-chat" aria-live="polite"><div class="explain-card"><span class="step">01</span><div><strong>Waiting for session state</strong><p>Current-chat SQLite items will appear here. Earlier raw chats are never replayed.</p></div></div></section>
+    </aside>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-head"><div><span class="eyebrow">LOCAL CONFIGURATION</span><h2 id="settings-title">Settings</h2><p>Saved only to this project's ignored <code>.env</code> file.</p></div><button id="settings-close" class="icon-button" type="button" value="cancel" aria-label="Close settings">×</button></div>
+      <section class="settings-group required"><h3>Required to run</h3><p>Saved to this demo's <code>.env</code>. After a reload, only Configured or Missing is shown.</p><label>OpenAI API key <span id="OPENAI_API_KEY-status" class="field-status">Missing</span><input name="OPENAI_API_KEY" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your API key"></label><label class="remove-setting"><input name="remove_OPENAI_API_KEY" type="checkbox"> Remove the saved API key</label><label>Postgres database URL <span id="DATABASE_URL-status" class="field-status">Missing</span><input name="DATABASE_URL" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Postgres connection string"></label><label class="remove-setting"><input name="remove_DATABASE_URL" type="checkbox"> Remove the saved database URL</label></section>
+      <section class="settings-group"><h3>Optional defaults</h3><p>These tune extraction and embeddings; the answering agent uses <code>gpt-5.6-sol</code>.</p><label>Memory extraction model<input name="MEM01_LLM_MODEL" value="gpt-5.6-sol"></label><label>Embedding model<input name="MEM01_EMBEDDING_MODEL" value="text-embedding-3-small"></label><label>Embedding dimension<input name="MEM01_EMBEDDING_DIM" inputmode="numeric" value="1536"></label></section>
+      <section class="settings-group danger-zone" aria-labelledby="danger-zone-title"><h3 id="danger-zone-title">Danger zone</h3><p>Deletes all sessions, SQLite history, and durable memory. Your .env settings stay saved.</p><button id="clear-all-data" class="danger-button danger-trigger" type="button" disabled>Clear all demo data</button></section>
+      <div id="settings-error" class="form-error" role="alert"></div><div class="dialog-actions"><button id="settings-submit" class="primary" type="submit">Save settings</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-copy">
+    <div class="delete-dialog-body">
+      <span class="eyebrow">CONFIRM DELETION</span>
+      <h2 id="delete-title">Delete session?</h2>
+      <p id="delete-copy">Choose a session before confirming.</p>
+    </div>
+    <div class="dialog-actions delete-dialog-actions">
+      <button id="delete-cancel" class="ghost" type="button">Cancel</button>
+      <button id="delete-confirm" class="danger-button" type="button">Delete</button>
+    </div>
+  </dialog>
+</body>
+</html>
